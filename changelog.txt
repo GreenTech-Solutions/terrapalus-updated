@@ -2,57 +2,58 @@
 Version: 0.6.3
 Date: 2026-11-26
   Bugfixes:
-    - a new map with Enemy Race Manager no longer fails in on_init, the ERM query falls back while ERM is not initialised yet
+    - A new map with Enemy Race Manager starts again.
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.2
 Date: 2026-11-25
   Bugfixes:
-    - the captive spawners of the Rampant, fixed factions can be placed on Terra Palus too
+    - The captive spawners of Rampant, fixed factions can be placed on Terra Palus too.
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.1
 Date: 2026-11-16
   Bugfixes:
-    - the captive biter spawner can be placed on Terra Palus, and still only where it could before
+    - The captive biter spawner can be placed on Terra Palus, and still only where it could be placed before.
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.0
 Date: 2026-11-13
   Features:
-    - a save with the original Terra Palus keeps its lamps, spotlights, charging stations and frozen enemies when it switches to this mod ([#4](https://github.com/GreenTech-Solutions/terrapalus-updated/issues/4))
+    - A save with the original Terra Palus keeps its lamps, spotlights, charging stations and frozen enemies when it switches to this mod.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.0
 Date: 2026-10-26
   Features:
-    - [settings] Uranium ore and stromatolites turned on in a save that already has Terra Palus generate there, also in its explored areas without buildings
+    - Uranium ore and stromatolites turned on in a save that already has Terra Palus generate there, also in explored areas without buildings.
 ---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-10-14
   Features:
-    - [locale] Polish translation by S3BA
-    - [settings] Startup setting "Stromatolites on Terra Palus", off by default
-    - [settings] Startup setting "Uranium ore on Terra Palus", off by default
+    - Startup settings "Stromatolites on Terra Palus" and "Uranium ore on Terra Palus", off by default.
   Bugfixes:
-    - [compat] Resource Spawner Overhaul leaves Terra Palus and palusium ore alone, so the moon gets its palusium and spawners
-    - [compat] Tenebris Prime and Terra Palus each generate their own terrain when both are installed
-    - Enemies frozen when a save switches from Terra Palus no longer stay frozen forever
-    - Gleba's plants and mud basins generate as in vanilla again: Terra Palus defines its own noise expressions instead of overriding gleba_plants_noise and gleba_mud_basins
-    - [graphics] Clouds over Terra Palus default to opacity 0.7, so they no longer hide the ground; the startup setting still goes up to 1
-    - [graphics] Inhibitor lamps have the circuit connector of the small lamp: wires attach to it instead of the lamp's center
-    - Inhibitor lamps, UV spotlights and armor charging stations built or removed by another mod's script work as if built by hand
-    - No more "noise expression is not defined" warnings for yumako and jellystem when Terra Palus generates
-    - [sound] Palusium ore has the walking and driving sounds of vanilla ores
-    - Terra Palus loads when another mod removes the autoplace of the pentapod spawners
-    - The biolab and the agricultural tower are no longer placeable on every planet and space platform: their surface conditions are widened just enough for Terra Palus instead of cleared
-    - The cached list of enemy forces lives in storage, so a player joining a multiplayer game cannot desync from it
-    - The mod loads when another mod has replaced circuit_connector_definitions without the vanilla lamp and laser turret entries
-    - The night vision warning shows when a player joins on Terra Palus
-    - The pentapod spawner sliders of the map generator and the four spawner startup settings change how many spawners Terra Palus gets
+    - Resource Spawner Overhaul leaves Terra Palus and palusium ore alone, so the moon gets its palusium and spawners.
+    - Tenebris Prime and Terra Palus each generate their own terrain when both are installed.
+    - Gleba's plants and mud basins generate as in vanilla again.
+    - No more "noise expression is not defined" warnings for yumako and jellystem.
+    - The pentapod spawner sliders of the map generator and the four spawner startup settings change how many spawners Terra Palus gets.
+    - Enemies frozen when a save switches from Terra Palus no longer stay frozen forever.
+    - The biolab and the agricultural tower can no longer be placed on every planet and space platform, only where they could before and on Terra Palus.
+    - Clouds over Terra Palus default to opacity 0.7, so they no longer hide the ground. The startup setting still goes up to 1.
+    - Wires attach to the circuit connector of inhibitor lamps instead of the lamp's center.
+    - Inhibitor lamps, UV spotlights and armor charging stations built or removed by another mod work as if built by hand.
+    - Palusium ore has the walking and driving sounds of vanilla ores.
+    - A player joining a multiplayer game no longer desyncs.
+    - The night vision warning shows when a player joins on Terra Palus.
+    - The mod loads when another mod removes the pentapod spawners from map generation or replaces the circuit connectors of the base game.
+  Locale:
+    - Polish translation by S3BA.
 ---------------------------------------------------------------------------------------------------
 Version: 0.3.0
 Date: 2026-10-14
-  Info:
-    - Published as terrapalus-updated, a fork of Terra Palus 0.2.8 by Lukah
   Features:
-    - Support Factorio 2.1
+    - Supports Factorio 2.1.
+  Info:
+    - Published as Terra Palus (2.1), a fork of Terra Palus 0.2.8 by Lukah.
+  Mods incompatible:
+    - Terra Palus (new)
 ---------------------------------------------------------------------------------------------------
 Version: 0.2.8
 Date: 2025-12-10
