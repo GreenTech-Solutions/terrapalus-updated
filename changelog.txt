@@ -1,9 +1,4 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.6.4
-Date: 2026-12-08
-  Info:
-    - The changelog is rewritten in plain words for players, and every version lists the mods it made required, optional, incompatible or removed.
----------------------------------------------------------------------------------------------------
 Version: 0.6.3
 Date: 2026-11-26
   Bugfixes:
@@ -22,12 +17,12 @@ Date: 2026-11-16
 Version: 0.6.0
 Date: 2026-11-13
   Features:
-    - A save with the original Terra Palus keeps its lamps, spotlights, charging stations and frozen enemies when it switches to this mod.
+    - Saves with the original Terra Palus can switch to this mod and keep their lamps, spotlights, charging stations and frozen enemies.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.0
 Date: 2026-10-26
   Features:
-    - Uranium ore and stromatolites turned on in a save that already has Terra Palus generate there, also in explored areas without buildings.
+    - Turning on uranium ore or stromatolites in an existing save generates them on Terra Palus, also in explored areas without buildings.
 ---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-10-14
