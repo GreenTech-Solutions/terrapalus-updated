@@ -1,8 +1,8 @@
 {
   "name": "terrapalus-updated",
   "version": "0.6.6",
-  "title": "Terra Palus (2.1)",
-  "author": "Lukah, updated by Alex Green",
+  "title": "Terra Palus Next",
+  "author": "Lukah, Alex Green",
   "homepage": "https://github.com/GreenTech-Solutions/terrapalus-updated",
   "factorio_version": "2.1",
   "space_travel_required": true,
@@ -15,5 +15,5 @@
   "migrates_from": [
     "terrapalus"
   ],
-  "description": "Adds a new hybrid planet combining features of Nauvis and Gleba. Brave the dangerous swamp moon of Terra Palus; mine Palusium ore and use UV light to freeze those that would see you destroyed.\nTerra Palus by Lukah, updated for Factorio 2.1. Prototype and setting names are unchanged, so a save with the original mod can switch to this one."
+  "description": "A dark swamp moon of Gleba where biters and pentapods live side by side. Mine Palusium ore and build inhibitor lamps that freeze them in place and UV turrets that drive them away."
 }
