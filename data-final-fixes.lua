@@ -38,7 +38,7 @@ end
 ---@param planet table
 ---@return boolean
 local function can_place(target, planet)
-    if type(target.surface_conditions) ~= "table" then return false end
+    if type(target.surface_conditions) ~= "table" or next(target.surface_conditions) == nil then return false end
     for _, condition in pairs(target.surface_conditions) do
         local value = surface_value(planet, condition.property)
         if condition.min and value < condition.min then return false end
@@ -51,11 +51,13 @@ end
 ---@param property string
 local function allow_only_here_and_terrapalus(targets, property)
     local eligible_planets = {}
-    for _, planet in pairs(data.raw.planet or {}) do
-        for _, target in pairs(targets) do
-            if can_place(target, planet) then
-                eligible_planets[#eligible_planets + 1] = planet
-                break
+    for _, surface_type in ipairs({"planet", "surface"}) do
+        for _, planet in pairs(data.raw[surface_type] or {}) do
+            for _, target in pairs(targets) do
+                if can_place(target, planet) then
+                    eligible_planets[#eligible_planets + 1] = planet
+                    break
+                end
             end
         end
     end
@@ -84,7 +86,7 @@ local function allow_only_here_and_terrapalus(targets, property)
     end
 
     for _, target in pairs(targets) do
-        if type(target.surface_conditions) == "table" then
+        if type(target.surface_conditions) == "table" and next(target.surface_conditions) ~= nil then
             for _, condition in pairs(target.surface_conditions) do
                 local value = terrapalus_value(condition.property)
                 if condition.min and value < condition.min then

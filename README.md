@@ -16,7 +16,7 @@ Prototype and setting names match the original. Do not rename them: saves depend
 | --- | --- |
 | `data.lua` | Data stage entry point, the Resource Spawner Overhaul opt-out and the old noise expression names |
 | `data-updates.lua` | Orbit around Gleba with PlanetsLib |
-| `data-final-fixes.lua` | Widens placement conditions where needed to include Terra Palus. In Space Age at the default pressure this changes the pressure range of the biolab, which then also fits Gleba, and of captive biter spawners. Captive biter spawners, including those of Rampant, fixed, also require the `terrapalus-captive-nest` surface property, set on Terra Palus and on every planet that met the original conditions of at least one of them. The calls for the agricultural tower, yumako tree, jellystem and fish change nothing in vanilla at the default pressure |
+| `data-final-fixes.lua` | Allows the biolab, fish-breeding recipe and captive biter spawners on Terra Palus and where each was already allowed, using three hidden surface properties defined in `prototypes/planet/captive-nest.lua` |
 | `prototypes/planet/` | The moon, its map generation, the captive nest surface property, fog and clouds |
 | `prototypes/` | Palusium, ultravium, lamps, turrets, equipment, recipes, technologies, stickers, ambient music |
 | `settings.lua` | Startup settings |
