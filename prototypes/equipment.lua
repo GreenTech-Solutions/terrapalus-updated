@@ -35,7 +35,7 @@ data:extend({
                     type = "direct",
                     action_delivery = {
                         type = "beam",
-                        beam = "laser-beam",
+                        beam = "terrapalus-uv-defense-beam",
                         max_length = 18,
                         duration = 20,
                         source_offset = {0, -1.31439}
