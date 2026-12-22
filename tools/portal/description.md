@@ -18,7 +18,11 @@ Vanilla recipes and technologies stay as they are. You can place the captive bit
 
 Pipe water to your drills to mine Palusium ore, then process it into Palusium plates, Palusium crystals and Ultravium. Plates and crystals build inhibitor lamps and UV turrets. Crystals also go into armor charging stations and personal UV equipment. Ultravium makes the batteries for your armor.
 
+![Drills on Palusium ore and the machines that process it](https://raw.githubusercontent.com/GreenTech-Solutions/terrapalus-updated/master/tools/portal/inline/palusium.jpg)
+
 Bring landfill to build your defenses across wetlands and lakes. Inhibitor lamps freeze biters and pentapods in their radius. Nests and worms stay active. The lamps use a lot of power and stay on unless a circuit condition switches them off. Later lamps reach farther, and the damage variant also slows and hurts enemies in its range. UV turrets drive off the biters and pentapods they hit, and later variants reach farther or hit groups. The UV Spotlight temporarily freezes individual biters and pentapods. These buildings work on any planet.
+
+![Inhibitor lamps freeze an attack, and UV turrets drive one off](https://raw.githubusercontent.com/GreenTech-Solutions/terrapalus-updated/master/tools/portal/inline/lamps-and-turrets.jpg)
 
 Ultravium batteries, battery packs and power cells recharge the equipment in your armor when you use them. A powered armor charging station recharges the equipment in nearby players' armor and in vehicle grids. The UV personal shield spends its energy to freeze biters and pentapods around you and to destroy strafer projectiles. While a charged UV defense turret is in your armor, the biters and pentapods you hit flee.
 

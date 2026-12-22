@@ -25,7 +25,7 @@ Prototype and setting names match the original. Do not rename them: saves depend
 | `locale/` | English, Russian, Spanish, French, Hindi, Simplified Chinese and Polish |
 | `sound/` | Ambient music and interludes |
 | `docs/`, `feedback.md`, `todolist.md`, `planetslibdoc.md` | Notes of the original author. They describe Factorio 2.0 and are partly out of date |
-| `tools/portal/` | Mod portal page (`description.md`), its gallery (`images/`) and the scripts that publish them |
+| `tools/portal/` | Mod portal page (`description.md`), its gallery (`images/`), the pictures in its text (`inline/`) and the scripts that publish them |
 
 ## Runtime
 
