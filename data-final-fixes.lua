@@ -49,39 +49,47 @@ end
 
 ---@param targets table
 ---@param property string
+-- The default is 1 because script-created surfaces have no prototype and keep the regular pressure rule.
 local function allow_only_here_and_terrapalus(targets, property)
     local eligible_planets = {}
     for _, surface_type in ipairs({"planet", "surface"}) do
         for _, planet in pairs(data.raw[surface_type] or {}) do
             for _, target in pairs(targets) do
                 if can_place(target, planet) then
-                    eligible_planets[#eligible_planets + 1] = planet
+                    eligible_planets[planet] = true
                     break
                 end
             end
         end
     end
 
-    if terrapalus then
-        local found = false
-        for _, planet in pairs(eligible_planets) do
-            if planet == terrapalus then found = true; break end
-        end
-        if not found then eligible_planets[#eligible_planets + 1] = terrapalus end
-    end
-
-    for _, planet in pairs(eligible_planets) do
-        planet.surface_properties = planet.surface_properties or {}
-        local current = planet.surface_properties[property]
-        if current == nil or current == 0 or current == 1 then
-            if current ~= 1 then
-                planet.surface_properties[property] = 1
+    for _, surface_type in ipairs({"planet", "surface"}) do
+        for _, planet in pairs(data.raw[surface_type] or {}) do
+            planet.surface_properties = planet.surface_properties or {}
+            local current = planet.surface_properties[property]
+            local old_value = current == nil and 1 or current
+            if planet == terrapalus then
+                if current ~= 1 then
+                    planet.surface_properties[property] = 1
+                    log("Terra Palus: set " .. planet.name .. " surface property " .. property .. " from "
+                        .. tostring(old_value) .. " to 1")
+                end
+            elseif eligible_planets[planet] then
+                if current == 0 then
+                    planet.surface_properties[property] = 1
+                    log("Terra Palus: set " .. planet.name .. " surface property " .. property .. " from 0 to 1")
+                elseif current ~= nil and current ~= 1 then
+                    log("Terra Palus: skipped " .. property .. " on " .. planet.name .. "; expected 0 or 1, found "
+                        .. tostring(current))
+                end
+            elseif current == nil or current == 1 then
+                planet.surface_properties[property] = 0
                 log("Terra Palus: set " .. planet.name .. " surface property " .. property .. " from "
-                    .. tostring(current or 0) .. " to 1")
+                    .. tostring(old_value) .. " to 0")
+            elseif current ~= 0 then
+                log("Terra Palus: skipped " .. property .. " on " .. planet.name .. "; expected 0 or 1, found "
+                    .. tostring(current))
             end
-        else
-            log("Terra Palus: skipped " .. property .. " on " .. planet.name .. "; expected 0 or 1, found "
-                .. tostring(current))
         end
     end
 
