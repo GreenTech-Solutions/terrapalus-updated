@@ -1,0 +1,30 @@
+-- The personal UV turret uses the vanilla laser beam, so on_entity_damaged cannot distinguish its hits
+-- from other player damage (control.lua:359-397). Give this weapon its own script effect instead.
+local laser_beam = data.raw.beam and data.raw.beam["laser-beam"]
+if not laser_beam then
+    log("Terra Palus: cannot create terrapalus-uv-defense-beam because base laser-beam is missing")
+    return
+end
+
+local beam = table.deepcopy(laser_beam)
+beam.name = "terrapalus-uv-defense-beam"
+
+local delivery = beam.action and beam.action.action_delivery
+local target_effects = delivery and delivery.target_effects
+if type(target_effects) ~= "table" then
+    log("Terra Palus: cannot add UV defense hit effect because laser-beam has no target_effects")
+    return
+end
+
+if target_effects.type then
+    target_effects = {target_effects}
+    delivery.target_effects = target_effects
+end
+
+target_effects[#target_effects + 1] = {
+    type = "script",
+    effect_id = "terrapalus-uv-defense-hit",
+}
+
+data:extend({beam})
+log("Terra Palus: created terrapalus-uv-defense-beam from base laser-beam")

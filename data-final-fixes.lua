@@ -24,8 +24,91 @@ local function allow_on_terrapalus(entity_type, entity_name)
     end
 end
 
+---@param planet table
+---@param property string
+---@return number
+local function surface_value(planet, property)
+    local own = planet.surface_properties and planet.surface_properties[property]
+    if own ~= nil then return own end
+    local prototype = data.raw["surface-property"] and data.raw["surface-property"][property]
+    return prototype and prototype.default_value or 0
+end
+
+---@param target table
+---@param planet table
+---@return boolean
+local function can_place(target, planet)
+    if type(target.surface_conditions) ~= "table" then return false end
+    for _, condition in pairs(target.surface_conditions) do
+        local value = surface_value(planet, condition.property)
+        if condition.min and value < condition.min then return false end
+        if condition.max and value > condition.max then return false end
+    end
+    return true
+end
+
+---@param targets table
+---@param property string
+local function allow_only_here_and_terrapalus(targets, property)
+    local eligible_planets = {}
+    for _, planet in pairs(data.raw.planet or {}) do
+        for _, target in pairs(targets) do
+            if can_place(target, planet) then
+                eligible_planets[#eligible_planets + 1] = planet
+                break
+            end
+        end
+    end
+
+    if terrapalus then
+        local found = false
+        for _, planet in pairs(eligible_planets) do
+            if planet == terrapalus then found = true; break end
+        end
+        if not found then eligible_planets[#eligible_planets + 1] = terrapalus end
+    end
+
+    for _, planet in pairs(eligible_planets) do
+        planet.surface_properties = planet.surface_properties or {}
+        local current = planet.surface_properties[property]
+        if current == nil or current == 0 or current == 1 then
+            if current ~= 1 then
+                planet.surface_properties[property] = 1
+                log("Terra Palus: set " .. planet.name .. " surface property " .. property .. " from "
+                    .. tostring(current or 0) .. " to 1")
+            end
+        else
+            log("Terra Palus: skipped " .. property .. " on " .. planet.name .. "; expected 0 or 1, found "
+                .. tostring(current))
+        end
+    end
+
+    for _, target in pairs(targets) do
+        if type(target.surface_conditions) == "table" then
+            for _, condition in pairs(target.surface_conditions) do
+                local value = terrapalus_value(condition.property)
+                if condition.min and value < condition.min then
+                    log("Terra Palus: widened " .. target.name .. " minimum " .. condition.property .. " from "
+                        .. condition.min .. " to " .. value)
+                    condition.min = value
+                end
+                if condition.max and value > condition.max then
+                    log("Terra Palus: widened " .. target.name .. " maximum " .. condition.property .. " from "
+                        .. condition.max .. " to " .. value)
+                    condition.max = value
+                end
+            end
+            target.surface_conditions[#target.surface_conditions + 1] = {property = property, min = 1}
+            log("Terra Palus: restricted " .. target.name .. " to " .. property .. " >= 1")
+        end
+    end
+end
+
 -- Allow biolab on Terra Palus (enables agricultural science production)
-allow_on_terrapalus("lab", "biolab")
+local biolab = data.raw.lab and data.raw.lab["biolab"]
+if biolab then
+    allow_only_here_and_terrapalus({biolab}, "terrapalus-biolab")
+end
 
 -- Allow agricultural tower on Terra Palus
 allow_on_terrapalus("agricultural-tower", "agricultural-tower")
@@ -46,46 +129,12 @@ for name, machine in pairs(data.raw["assembling-machine"] or {}) do
     end
 end
 
-if #captive_spawners > 0 then
-    local function surface_value(planet, property)
-        local own = planet.surface_properties and planet.surface_properties[property]
-        if own ~= nil then return own end
-        local prototype = data.raw["surface-property"] and data.raw["surface-property"][property]
-        return prototype and prototype.default_value or 0
-    end
-
-    local function can_place(spawner, planet)
-        for _, condition in pairs(spawner.surface_conditions) do
-            local value = surface_value(planet, condition.property)
-            if condition.min and value < condition.min then return false end
-            if condition.max and value > condition.max then return false end
-        end
-        return true
-    end
-
-    for _, planet in pairs(data.raw.planet or {}) do
-        for _, spawner in pairs(captive_spawners) do
-            if can_place(spawner, planet) then
-                planet.surface_properties = planet.surface_properties or {}
-                planet.surface_properties["terrapalus-captive-nest"] = 1
-                break
-            end
-        end
-    end
-
-    if terrapalus then
-        terrapalus.surface_properties = terrapalus.surface_properties or {}
-        terrapalus.surface_properties["terrapalus-captive-nest"] = 1
-    end
-
-    for _, spawner in pairs(captive_spawners) do
-        allow_on_terrapalus("assembling-machine", spawner.name)
-        spawner.surface_conditions[#spawner.surface_conditions + 1] = {
-            property = "terrapalus-captive-nest",
-            min = 1,
-        }
-    end
-end
+allow_only_here_and_terrapalus(captive_spawners, "terrapalus-captive-nest")
 
 -- Allow fish breeding (requested by SeymourWilliamsJr)
-allow_on_terrapalus("fish", "fish")
+local fish_breeding = data.raw.recipe and data.raw.recipe["fish-breeding"]
+if fish_breeding then
+    allow_only_here_and_terrapalus({fish_breeding}, "terrapalus-fish-breeding")
+end
+
+require("prototypes.uv-defense-beam")

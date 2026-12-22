@@ -3,4 +3,14 @@ data:extend({{
     name = "terrapalus-captive-nest",
     default_value = 0,
     hidden = true,
+}, {
+    type = "surface-property",
+    name = "terrapalus-biolab",
+    default_value = 0,
+    hidden = true,
+}, {
+    type = "surface-property",
+    name = "terrapalus-fish-breeding",
+    default_value = 0,
+    hidden = true,
 }})

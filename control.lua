@@ -356,6 +356,23 @@ local function command_enemy_to_flee(enemy, turret)
     end
 end
 
+---@param player LuaPlayer
+---@param effect_id string
+---@param quality string?
+local function refund_battery(player, effect_id, quality)
+    local item_name = effect_id:gsub("%-use$", "")
+    local quality_name = quality or "normal"
+    local stack = {name = item_name, count = 1, quality = quality_name}
+    if player.insert(stack) < 1 then
+        player.surface.spill_item_stack({
+            position = player.position,
+            stack = stack,
+            force = player.force,
+            allow_belts = false,
+        })
+    end
+end
+
 local function on_entity_damaged(event)
     local source = event.cause
 
@@ -364,19 +381,10 @@ local function on_entity_damaged(event)
 
     local source_name = source.name
 
-    -- Check for player character with UV defense turret
-    local is_player_with_uv_turret = false
-    if source.type == "character" and source.player then
-        local uv_turret = player_has_equipment(source.player, "uv-defense-turret", 1000)  -- Need at least 1kJ
-        if uv_turret then
-            is_player_with_uv_turret = true
-        end
-    end
-
-    -- Only process UV turrets, spotlights, or player UV defense turrets
+    -- Only process UV turrets and spotlights; the personal turret has its own script effect below.
     local is_uv_turret = UV_TURRETS[source_name]
     local is_spotlight = source_name == "uv-spotlight"
-    if not is_uv_turret and not is_spotlight and not is_player_with_uv_turret then return end
+    if not is_uv_turret and not is_spotlight then return end
 
     local enemy = event.entity
     if not enemy.valid then return end
@@ -388,11 +396,6 @@ local function on_entity_damaged(event)
     if not is_enemy_force(enemy.force) then return end
 
     if is_uv_turret then
-        command_enemy_to_flee(enemy, source)
-    end
-
-    -- Handle player UV defense turret - causes enemies to flee
-    if is_player_with_uv_turret then
         command_enemy_to_flee(enemy, source)
     end
 
@@ -1156,6 +1159,29 @@ end
 -- Handle ultravium battery use (script trigger effect from capsule)
 script.on_event(defines.events.on_script_trigger_effect, function(event)
     local effect_id = event.effect_id
+
+    if effect_id == "terrapalus-uv-defense-hit" then
+        local enemy = event.target_entity
+        if not enemy or not enemy.valid then return end
+
+        local character
+        local candidates = {}
+        if event.cause_entity then candidates[#candidates + 1] = event.cause_entity end
+        if event.source_entity then candidates[#candidates + 1] = event.source_entity end
+        for _, candidate in ipairs(candidates) do
+            if candidate and candidate.valid and candidate.type == "character" then
+                character = candidate
+                break
+            end
+        end
+        if not character then return end
+
+        if not VALID_ENEMY_TYPES[enemy.type] then return end
+        if not is_enemy_force(enemy.force) then return end
+        command_enemy_to_flee(enemy, character)
+        return
+    end
+
     local energy_amount = BATTERY_ENERGY[effect_id]
 
     if not energy_amount then return end
@@ -1174,6 +1200,7 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
     local grid = get_player_armor_grid(player)
     if not grid then
         player.print("[color=yellow]No power armor equipped to charge.[/color]")
+        refund_battery(player, effect_id, event.quality)
         return
     end
 
@@ -1185,6 +1212,7 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
         player.print("[color=green]Charged armor with " .. string.format("%.1f", mj_added) .. " MJ[/color]")
     else
         player.print("[color=yellow]Armor equipment is already fully charged.[/color]")
+        refund_battery(player, effect_id, event.quality)
     end
 end)
 
