@@ -2,6 +2,8 @@
 
 Terra Palus Next adds a swamp moon of Gleba where biters and pentapods live side by side. You mine Palusium ore there to build inhibitor lamps that freeze them in place, UV turrets that drive them off and charging stations for your power armor. By default, Terra Palus stays at midnight, so solar panels only work in orbit.
 
+![Inhibitor lamps freeze an attack](https://i.imgur.com/Nm1hnri.mp4)
+
 The moon has iron, copper, coal, stone, crude oil and water. Patches of natural yumako soil and natural jellynut soil let you grow yumako trees and jellystems away from Gleba.
 
 This is a fork of [Terra Palus](https://mods.factorio.com/mod/terrapalus) by Lukah. I ported it to Factorio 2.1, fixed bugs and added optional uranium ore and stromatolites, compatibility fixes for several enemy and map generation mods, and a way to switch a save from the original.
