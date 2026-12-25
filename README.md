@@ -25,7 +25,7 @@ Prototype and setting names match the original. Do not rename them: saves depend
 | `locale/` | English, Russian, Spanish, French, Hindi, Simplified Chinese and Polish |
 | `sound/` | Ambient music and interludes |
 | `docs/`, `feedback.md`, `todolist.md`, `planetslibdoc.md` | Notes of the original author. They describe Factorio 2.0 and are partly out of date |
-| `tools/portal/` | Mod portal page (`description.md`), its gallery (`images/`), the pictures in its text (`inline/`) and the scripts that publish them |
+| `tools/portal/` | Mod portal page: text (`description.md`), other fields (`details.json`), pictures in the text (`inline/`) and the gallery (`images/`) with the script that sets it (`images.sh`) |
 
 ## Runtime
 
@@ -36,6 +36,8 @@ The mod has no remote interface of its own.
 ## Checks and releases
 
 Checks, the load test and releases run through [factorio-mod-tools](https://github.com/GreenTech-Solutions/factorio-mod-tools) (`.github/workflows/release.yml`). Run `factorio-mod-check` locally before a pull request. A pull request with a release-triggering commit needs a `changes/<name>.<type>` fragment or the `no-notes` label (details in the factorio-mod-tools README). The release workflow writes the version and `changelog.txt`, so do not edit them by hand.
+
+The mod portal page is set from `info.json` and `tools/portal/` on a push to `master` that changes them and after a release (`portal.yml`). The gallery is set on a push that changes it (`gallery.yml`).
 
 ## License
 
