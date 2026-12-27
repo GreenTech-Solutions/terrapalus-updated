@@ -1,3 +1,0 @@
-Fixed slowdowns when UV lamps held enemies at a base with hundreds of lamps
-Fixed that enemies woke up under a working UV lamp after another UV source released them
-Fixed that the drawn circle of a UV lamp did not follow the inhibitor radius setting

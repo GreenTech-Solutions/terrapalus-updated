@@ -1,4 +1,20 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.8
+Date: 2026-12-27
+  Bugfixes:
+    - Fixed that the UV shield and the armor charging station stopped working in the remote view
+    - Fixed that the armor charging station charged players and vehicles of forces that are not friends
+    - Fixed that many armor charging stations charged slower than a few
+    - Fixed that arriving on the planet reset the time of day
+    - Fixed slowdowns when UV lamps held enemies at a base with hundreds of lamps
+    - Fixed that enemies woke up under a working UV lamp after another UV source released them
+    - Fixed that the drawn circle of a UV lamp did not follow the inhibitor radius setting
+  Locale:
+    - Corrected the charging rate in the descriptions of the armor charging stations Mk2 and Mk3
+    - Corrected the damage and the freezing in the damage lamp description
+    - The Freeze duration setting is now called Time to freeze, higher values freeze slower
+    - Terra Palus generation settings describe what they really change
+---------------------------------------------------------------------------------------------------
 Version: 0.6.7
 Date: 2026-12-22
   Bugfixes:
