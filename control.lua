@@ -199,6 +199,14 @@ local function is_charging_station(name)
     return CHARGING_STATION_CONFIG[name] ~= nil
 end
 
+-- Check if a station charges the equipment of this force: its own force and the forces that it counts as friends
+---@param station LuaEntity
+---@param force ForceID
+local function station_serves(station, force)
+    local station_force = station.force --[[@as LuaForce]]
+    return station_force == force or station_force.is_friend(force)
+end
+
 -- Charge an equipment grid with the specified amount of energy
 -- Returns the amount of energy actually added
 local function charge_equipment_grid(grid, energy_to_add)
@@ -221,10 +229,11 @@ local function charge_equipment_grid(grid, energy_to_add)
     return energy_added
 end
 
--- Get the equipment grid for a player's armor
+-- Get the equipment grid for a player's armor. The armor is read from the character: in the remote view the player
+-- itself has no armor inventory.
 local function get_player_armor_grid(player)
     if not player or not player.valid or not player.character then return nil end
-    local armor_inventory = player.get_inventory(defines.inventory.character_armor)
+    local armor_inventory = player.character.get_inventory(defines.inventory.character_armor)
     if armor_inventory and not armor_inventory.is_empty() then
         local armor = armor_inventory[1]
         if armor and armor.valid_for_read and armor.grid then
@@ -268,6 +277,18 @@ local function drain_equipment_energy(equipment, amount)
     if equipment and equipment.valid then
         equipment.energy = math.max(0, equipment.energy - amount)
     end
+end
+
+-- Wake an enemy up when one of its freezes ends, unless another one still holds it. A lamp, a spotlight and the
+-- personal shield all freeze through the same flag, each with its own record, so clear the ended record first.
+---@param entity LuaEntity
+local function wake_unless_held(entity)
+    local unit_number = entity.unit_number
+    local lamp_freeze = storage.frozen_entities[unit_number]
+    if lamp_freeze and not lamp_freeze.is_freezing then return end
+    if storage.spotlight_frozen[unit_number] then return end
+    if storage.shield_frozen and storage.shield_frozen[unit_number] then return end
+    entity.disabled_by_script = false
 end
 
 -- Rebuild frozen entity keys array from frozen_entities table
@@ -425,8 +446,7 @@ local function on_entity_damaged(event)
             }
             -- Apply frozen sticker for visual
             apply_frozen_sticker(enemy)
-            -- Remove from lamp frozen tracking if present
-            storage.frozen_entities[unit_number] = nil
+            -- The record of a lamp stays: it keeps holding the enemy when the spotlight's freeze ends
             storage.thawing_entities[unit_number] = nil
         end
     end
@@ -456,6 +476,15 @@ local function handle_night_vision(player)
     end
 end
 
+-- Stop the clock at the time from the settings, or let the days go on from where they are
+---@param surface LuaSurface
+local function set_daytime(surface)
+    if FREEZE_DAYTIME then
+        surface.daytime = DAYTIME_VALUE
+    end
+    surface.freeze_daytime = FREEZE_DAYTIME
+end
+
 -- Event handler for player changing surfaces
 script.on_event(defines.events.on_player_changed_surface, function(event)
     local player = game.get_player(event.player_index)
@@ -463,8 +492,7 @@ script.on_event(defines.events.on_player_changed_surface, function(event)
         handle_night_vision(player)
         -- Ensure daytime is set correctly when arriving on Terra Palus
         if player.surface.name == "terrapalus" then
-            player.surface.daytime = DAYTIME_VALUE
-            player.surface.freeze_daytime = FREEZE_DAYTIME
+            set_daytime(player.surface)
         end
     end
 end)
@@ -591,8 +619,7 @@ script.on_init(function()
     -- Initialize surfaces
     for _, surface in pairs(game.surfaces) do
         if surface.name == "terrapalus" then
-            surface.daytime = DAYTIME_VALUE  -- Set to midnight
-            surface.freeze_daytime = FREEZE_DAYTIME  -- Freeze the time at midnight
+            set_daytime(surface)
         end
     end
 
@@ -621,6 +648,20 @@ script.on_load(function()
     -- Note: Cannot modify storage here, sticker refresh is triggered by on_player_joined_game
 end)
 
+-- Check if a lamp works and its radius covers the entity
+---@param lamp LuaEntity?
+---@param entity LuaEntity
+local function lamp_covers(lamp, entity)
+    if not (lamp and lamp.valid and lamp.energy > 0 and lamp.status ~= defines.entity_status.disabled_by_control_behavior) then
+        return false
+    end
+    local lamp_radius = get_lamp_radius(lamp)
+    local lamp_pos, entity_pos = lamp.position, entity.position
+    local dx = lamp_pos.x - entity_pos.x
+    local dy = lamp_pos.y - entity_pos.y
+    return dx * dx + dy * dy <= lamp_radius * lamp_radius and lamp.surface_index == entity.surface_index
+end
+
 -- Process a subset of lamps each tick
 local function process_lamps()
     initialize_storage()
@@ -635,6 +676,7 @@ local function process_lamps()
     end
 
     local end_index = math.min(storage.lamp_index + LAMPS_PER_TICK - 1, lamp_count)
+    local has_invalid = false
     for i = storage.lamp_index, end_index do
         local lamp = lamps[i]
         if lamp and lamp.valid and lamp.energy > 0 and lamp.status ~= defines.entity_status.disabled_by_control_behavior then
@@ -677,30 +719,31 @@ local function process_lamps()
             end
         elseif not lamp or not lamp.valid then
             -- Only remove invalid lamps (destroyed/mined), not unpowered ones
-            lamps[i] = nil
+            has_invalid = true
         end
         -- Skip lamps with no energy but keep them in the list
     end
 
-    -- Clean up nil/invalid entries using swap-and-pop (more efficient)
-    local write_index = 1
-    for read_index = 1, lamp_count do
-        local lamp = lamps[read_index]
-        if lamp and lamp.valid then
-            if write_index ~= read_index then
-                lamps[write_index] = lamp
+    -- Clean up invalid entries, only when this batch met one: going over the whole list every tick is slow
+    local new_count = lamp_count
+    local next_index = end_index + 1
+    if has_invalid then
+        new_count = 0
+        for read_index = 1, lamp_count do
+            local lamp = lamps[read_index]
+            lamps[read_index] = nil
+            if lamp and lamp.valid then
+                new_count = new_count + 1
+                lamps[new_count] = lamp
+            elseif read_index <= end_index then
+                next_index = next_index - 1
             end
-            write_index = write_index + 1
         end
-    end
-    -- Clear remaining entries
-    for i = write_index, lamp_count do
-        lamps[i] = nil
+        update_lamp_surface_cache()
     end
 
     -- Update storage.lamp_index for the next iteration
-    local new_count = write_index - 1
-    storage.lamp_index = end_index + 1
+    storage.lamp_index = next_index
     if storage.lamp_index > new_count then
         storage.lamp_index = 1
     end
@@ -715,8 +758,8 @@ local function update_thawing_entities()
             local elapsed_ticks = game.tick - thaw_data.thaw_start_tick
             if elapsed_ticks > THAW_DURATION then
                 -- Fully thawed; restore entity to normal
-                entity.disabled_by_script = false
                 storage.thawing_entities[unit_number] = nil
+                wake_unless_held(entity)
             elseif elapsed_ticks == 0 then
                 -- Apply thawing sticker once when thawing starts
                 apply_thawing_sticker(entity)
@@ -737,8 +780,8 @@ local function update_spotlight_frozen()
         if entity and entity.valid then
             if current_tick >= freeze_data.thaw_tick then
                 -- Thaw the entity
-                entity.disabled_by_script = false
                 storage.spotlight_frozen[unit_number] = nil
+                wake_unless_held(entity)
             end
         else
             -- Clean up invalid entities
@@ -871,20 +914,15 @@ local function process_frozen_entities()
         else
             local entity = freeze_data.entity
             if entity and entity.valid then
-                local in_range = false
-                -- Only check lamps on the same surface (spatial partitioning)
-                local surface_lamps = storage.lamps_by_surface[entity.surface.name]
-                if surface_lamps then
-                    for _, lamp in ipairs(surface_lamps) do
-                        if lamp and lamp.valid and lamp.energy > 0 and lamp.status ~= defines.entity_status.disabled_by_control_behavior then
-                            local lamp_radius = get_lamp_radius(lamp)
-                            local dx = lamp.position.x - entity.position.x
-                            local dy = lamp.position.y - entity.position.y
-                            local distance_squared = dx * dx + dy * dy
-                            if distance_squared <= lamp_radius * lamp_radius then
-                                in_range = true
-                                break
-                            end
+                -- A frozen enemy does not move, so the lamp that held it last time comes first
+                local in_range = lamp_covers(freeze_data.lamp, entity)
+                if not in_range then
+                    -- Only check lamps on the same surface (spatial partitioning)
+                    for _, lamp in ipairs(storage.lamps_by_surface[entity.surface.name] or {}) do
+                        if lamp_covers(lamp, entity) then
+                            in_range = true
+                            freeze_data.lamp = lamp
+                            break
                         end
                     end
                 end
@@ -895,7 +933,7 @@ local function process_frozen_entities()
                         thaw_start_tick = game.tick
                     }
                     storage.frozen_entities[unit_number] = nil
-                    entity.disabled_by_script = false  -- Reactivate for gradual thaw
+                    wake_unless_held(entity)  -- Reactivate for gradual thaw
                     apply_thawing_sticker(entity)
                     table.insert(keys_to_remove, i)
                 end
@@ -936,6 +974,8 @@ local function process_charging_stations()
     end
 
     local end_index = math.min(storage.charging_station_index + CHARGING_STATIONS_PER_TICK - 1, station_count)
+    -- With more stations than one batch holds, each one gets its turn less often and gives more at a time
+    local batches = math.ceil(station_count / CHARGING_STATIONS_PER_TICK)
 
     for i = storage.charging_station_index, end_index do
         local station = stations[i]
@@ -943,7 +983,7 @@ local function process_charging_stations()
             local config = CHARGING_STATION_CONFIG[station.name]
             if config then
                 local radius = config.radius
-                local power_per_tick = config.power_per_tick
+                local power_per_tick = config.power_per_tick * batches
                 local surface = station.surface
                 local position = station.position
 
@@ -955,8 +995,8 @@ local function process_charging_stations()
 
                     -- Find players in range
                     for _, player in pairs(game.players) do
-                        if player.valid and player.connected and player.surface == surface then
-                            local player_pos = player.position
+                        if player.valid and player.connected and player.physical_surface == surface and station_serves(station, player.force) then
+                            local player_pos = player.physical_position
                             local dx = player_pos.x - position.x
                             local dy = player_pos.y - position.y
                             local distance_squared = dx * dx + dy * dy
@@ -976,7 +1016,7 @@ local function process_charging_stations()
                         type = {"car", "spider-vehicle", "locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon"}
                     })
                     for _, vehicle in pairs(vehicles) do
-                        if vehicle.valid and vehicle.grid then
+                        if vehicle.valid and vehicle.grid and station_serves(station, vehicle.force) then
                             if grid_needs_charging(vehicle.grid) then
                                 table.insert(targets_to_charge, {type = "vehicle", grid = vehicle.grid, entity = vehicle})
                             end
@@ -1038,8 +1078,8 @@ local function process_uv_personal_shields()
         if player.valid and player.connected and player.character then
             local shield = player_has_equipment(player, "uv-personal-shield", UV_SHIELD_ENERGY_PER_FREEZE)
             if shield then
-                local surface = player.surface
-                local position = player.position
+                local surface = player.physical_surface
+                local position = player.physical_position
 
                 -- Find enemies in range
                 local enemies = surface.find_entities_filtered({
@@ -1098,8 +1138,8 @@ local function update_shield_frozen()
             table.insert(to_remove, unit_number)
         elseif current_tick >= data.freeze_until then
             -- Freeze expired - unfreeze
-            entity.disabled_by_script = false
-            table.insert(to_remove, unit_number)
+            storage.shield_frozen[unit_number] = nil
+            wake_unless_held(entity)
         end
     end
 
@@ -1115,8 +1155,8 @@ local function intercept_strafer_projectiles()
         if player.valid and player.connected and player.character then
             local shield = player_has_equipment(player, "uv-personal-shield", UV_SHIELD_ENERGY_PER_PROJECTILE)
             if shield then
-                local surface = player.surface
-                local position = player.position
+                local surface = player.physical_surface
+                local position = player.physical_position
 
                 -- Find all strafer projectiles in range
                 for projectile_name, _ in pairs(STRAFER_PROJECTILES) do
@@ -1346,8 +1386,7 @@ script.on_configuration_changed(function(data)
     -- Ensure Terra Palus daytime is set correctly on mod update
     for _, surface in pairs(game.surfaces) do
         if surface.name == "terrapalus" then
-            surface.daytime = DAYTIME_VALUE
-            surface.freeze_daytime = FREEZE_DAYTIME
+            set_daytime(surface)
         end
     end
 
@@ -1355,6 +1394,9 @@ script.on_configuration_changed(function(data)
     for unit_number, data in pairs(storage.frozen_entities) do
         if not data.entity or not data.entity.valid then
             storage.frozen_entities[unit_number] = nil
+        elseif not data.is_freezing then
+            -- Freeze again the enemies that older versions woke up under a working lamp
+            data.entity.disabled_by_script = true
         end
     end
     for unit_number, data in pairs(storage.thawing_entities) do
@@ -1366,8 +1408,14 @@ script.on_configuration_changed(function(data)
         for unit_number, data in pairs(storage.spotlight_frozen) do
             if not data.entity or not data.entity.valid then
                 storage.spotlight_frozen[unit_number] = nil
+            else
+                data.entity.disabled_by_script = true
             end
         end
+    end
+    -- The same for a personal shield: it prolongs its hold while the player stays near, but does not freeze again
+    for _, data in pairs(storage.shield_frozen or {}) do
+        if data.entity and data.entity.valid then data.entity.disabled_by_script = true end
     end
 
     -- Rescan all lamps to ensure new lamp types are included

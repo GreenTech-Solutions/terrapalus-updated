@@ -33,8 +33,8 @@ All of them are startup settings.
 - "Freeze duration" sets how long an inhibitor lamp takes to freeze an enemy. "Inhibitor radius" and "Lamp power multiplier" set its reach and power draw.
 - "Freeze daytime?" holds the clock at "Daytime value", which is midnight by default. "Day/night cycle (minutes)" sets the length of the cycle when the clock runs.
 - "Surface pressure (hPa)", "Surface gravity", "Solar power" and "Magnetic field" set the moon's surface properties. "Solar power" also applies to platforms in orbit.
-- "Surface temperature" and "Temperature variance" shape the terrain.
-- The terrain, starting area, fertile soil and pentapod spawner settings change how the moon generates.
+- "Surface temperature" and "Temperature variance" change which ground and trees generate.
+- The elevation, biome and mud basin settings shape the terrain. The starting area, fertile spot and spawner settings place the pentapod egg rafts, and "Lowland size" and "Fertile soil frequency" change the plants.
 - The fog and cloud settings set their opacity and color.
 - "Uranium ore on Terra Palus" adds uranium patches. "Stromatolites on Terra Palus" adds iron and copper stromatolites that you can mine for bacteria. Both are off by default. Turned on in a save that already has Terra Palus, they also generate in its already generated areas that hold no player-owned entities. Turned off, the placed patches and stromatolites stay.
 

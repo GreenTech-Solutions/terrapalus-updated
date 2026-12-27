@@ -4,6 +4,9 @@ local math3d = require "math3d"
 -- Get power multiplier setting
 local power_multiplier = settings.startup["inhibitor-lamp-power-multiplier"].value
 
+-- The radius that the lamps freeze in, the same numbers as in control.lua: the drawn circle has to match it
+local inhibitor_radius = settings.startup["inhibitor-radius"].value
+
 -- Another mod can replace the global circuit_connector_definitions without the vanilla entries (reported on the portal
 -- as "attempt to index field 'lamp'"): fall back to the connector of the vanilla small lamp
 local lamp_circuit_connector = circuit_connector_definitions and circuit_connector_definitions["lamp"]
@@ -29,7 +32,7 @@ data:extend({
       --   priority = "extra-high-no-scale"
       -- },
       radius_visualisation_specification = {
-        distance = 18,
+        distance = inhibitor_radius,
         sprite = {
             filename = "__terrapalus-updated__/graphics/entity/inhibitor-lamp/inhibitor-lamp-radius-visualization.png",
             width = 12,            -- Replace with the actual width of your sprite image
@@ -136,7 +139,7 @@ data:extend({
       corpse = "lamp-remnants",
       dying_explosion = "lamp-explosion",
       radius_visualisation_specification = {
-        distance = 25,
+        distance = inhibitor_radius * 1.4,
         sprite = {
             filename = "__terrapalus-updated__/graphics/entity/inhibitor-lamp/inhibitor-lamp-radius-visualization.png",
             width = 12,
@@ -227,7 +230,7 @@ data:extend({
       corpse = "lamp-remnants",
       dying_explosion = "lamp-explosion",
       radius_visualisation_specification = {
-        distance = 32,
+        distance = inhibitor_radius * 1.8,
         sprite = {
             filename = "__terrapalus-updated__/graphics/entity/inhibitor-lamp/inhibitor-lamp-radius-visualization.png",
             width = 12,
@@ -318,7 +321,7 @@ data:extend({
       corpse = "lamp-remnants",
       dying_explosion = "lamp-explosion",
       radius_visualisation_specification = {
-        distance = 15,
+        distance = inhibitor_radius,
         sprite = {
             filename = "__terrapalus-updated__/graphics/entity/inhibitor-lamp/inhibitor-lamp-radius-visualization.png",
             width = 12,
